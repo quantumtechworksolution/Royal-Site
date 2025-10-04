@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping Pong Game</title>
+    <style type="text/css">
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #333;
+}
+
+#gameCanvas {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    background-color: #000;
+}
+
+#ball {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: #fff;
+    border-radius: 50%;
+}
+
+.paddle {
+    position: absolute;
+    width: 10px;
+    height: 100px;
+    background-color: #fff;
+}
+
+#paddleLeft {
+    left: 0;
+    top: 150px;
+}
+
+#paddleRight {
+    right: 0;
+    top: 150px;
+}
+
+.hidden {
+    display: none;
+}
+
+#gameOver {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+}
+
+#gameOver button {
+    padding: 10px 20px;
+    margin-top: 20px;
+    background-color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+    </style>
+</head>
+<body>
+    <div id="gameCanvas">
+        <div id="ball"></div>
+        <div id="paddleLeft" class="paddle"></div>
+        <div id="paddleRight" class="paddle"></div>
+        <div id="gameOver" class="hidden">
+            <h1>Game Over</h1>
+            <button id="restartButton">Restart</button>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+const canvas = document.getElementById('gameCanvas');
+const ball = document.getElementById('ball');
+const paddleLeft = document.getElementById('paddleLeft');
+const paddleRight = document.getElementById('paddleRight');
+const gameOverDiv = document.getElementById('gameOver');
+const restartButton = document.getElementById('restartButton');
+
+let ballX = 290;
+let ballY = 190;
+let ballSpeedX = 3;
+let ballSpeedY = 3;
+
+let paddleLeftY = 150;
+let paddleRightY = 150;
+const paddleSpeed = 10;
+
+let gameIsOver = false;
+
+function resetGame() {
+    ballX = 290;
+    ballY = 190;
+    ballSpeedX = 3;
+    ballSpeedY = 3;
+    paddleLeftY = 150;
+    paddleRightY = 150;
+    gameIsOver = false;
+    gameOverDiv.classList.add('hidden');
+    ball.style.display = 'block';
+    gameLoop();  // Restart the game loop
+}
+
+function updateBall() {
+    if (gameIsOver) return;
+
+    ballX += ballSpeedX;
+    ballY += ballSpeedY;
+
+    // Ball collision with top and bottom walls
+    if (ballY <= 0 || ballY + 20 >= canvas.clientHeight) {
+        ballSpeedY = -ballSpeedY;
+    }
+
+    // Ball collision with left paddle
+    if (ballX <= 10 && ballY + 20 >= paddleLeftY && ballY <= paddleLeftY + 100) {
+        ballSpeedX = -ballSpeedX;
+    }
+
+    // Ball collision with right paddle
+    if (ballX + 20 >= canvas.clientWidth - 10 && ballY + 20 >= paddleRightY && ballY <= paddleRightY + 100) {
+        ballSpeedX = -ballSpeedX;
+    }
+
+    // Check for game over
+    if (ballX <= 0 || ballX + 20 >= canvas.clientWidth) {
+        gameOver();
+    }
+
+    ball.style.left = `${ballX}px`;
+    ball.style.top = `${ballY}px`;
+}
+
+function gameOver() {
+    gameIsOver = true;
+    ball.style.display = 'none';
+    gameOverDiv.classList.remove('hidden');
+}
+
+function movePaddle(e) {
+    if (e.key === 'w' && paddleLeftY > 0) {
+        paddleLeftY -= paddleSpeed;
+    } else if (e.key === 's' && paddleLeftY + 100 < canvas.clientHeight) {
+        paddleLeftY += paddleSpeed;
+    } else if (e.key === 'ArrowUp' && paddleRightY > 0) {
+        paddleRightY -= paddleSpeed;
+    } else if (e.key === 'ArrowDown' && paddleRightY + 100 < canvas.clientHeight) {
+        paddleRightY += paddleSpeed;
+    }
+
+    paddleLeft.style.top = `${paddleLeftY}px`;
+    paddleRight.style.top = `${paddleRightY}px`;
+}
+
+function gameLoop() {
+    updateBall();
+    if (!gameIsOver) {
+        requestAnimationFrame(gameLoop);
+    }
+}
+
+// Restart the game when the button is clicked
+restartButton.addEventListener('click', resetGame);
+
+document.addEventListener('keydown', movePaddle);
+
+// Start the game loop
+gameLoop();
+
+
+    </script>
+</body>
+</html>
